@@ -34,9 +34,16 @@ def scan_source(source: str, path: str) -> list[Finding]:
 
     # Saves in imports the meaning of each imported name
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom):
+        if isinstance(node, ast.ImportFrom) and node.level == 0:
             for name in node.names:
-                imports[name.name] = f"{node.module}.{name.name}"
+                imports[name.asname or name.name] = f"{node.module}.{name.name}"
+        elif isinstance(node, ast.Import):
+            for name in node.names:
+                if name.asname:
+                    imports[name.asname] = name.name
+                else:
+                    root = name.name.split(".")[0]
+                    imports[root] = root
 
     # Searches for calls that generate a vulnerable key
     for node in ast.walk(tree):
