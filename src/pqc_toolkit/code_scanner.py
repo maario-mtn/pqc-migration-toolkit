@@ -18,6 +18,10 @@ VULNERABLE_CALLS = {
     f"{ASYMMETRIC}.x25519.X25519PrivateKey.generate": ("X25519", Usage.KEY_ESTABLISHMENT),
     f"{ASYMMETRIC}.ed25519.Ed25519PrivateKey.generate": ("Ed25519", Usage.SIGNATURE),
     f"{ASYMMETRIC}.dh.generate_parameters": ("DH", Usage.KEY_ESTABLISHMENT),
+    # Keys rebuilt from stored data
+    f"{ASYMMETRIC}.ec.derive_private_key": ("EC", Usage.UNKNOWN),
+    f"{ASYMMETRIC}.x25519.X25519PrivateKey.from_private_bytes": ("X25519", Usage.KEY_ESTABLISHMENT),
+    f"{ASYMMETRIC}.ed25519.Ed25519PrivateKey.from_private_bytes": ("Ed25519", Usage.SIGNATURE),
     # The scheme chosen reveals what the key is used for
     f"{ASYMMETRIC}.ec.ECDSA": ("ECDSA", Usage.SIGNATURE),
     f"{ASYMMETRIC}.ec.ECDH": ("ECDH", Usage.KEY_ESTABLISHMENT),
