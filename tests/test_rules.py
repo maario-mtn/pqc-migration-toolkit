@@ -41,3 +41,9 @@ def test_algorithm_without_a_rule_is_not_assessed():
 def test_impossible_usage_is_rejected():
     with pytest.raises(ValueError, match="Ed25519"):
         assess("Ed25519", Usage.KEY_ESTABLISHMENT)
+
+
+def test_key_with_unknown_algorithm_needs_review():
+    assessment = assess("Unknown", Usage.UNKNOWN)
+    assert assessment.priority is Priority.REVIEW
+    assert "algorithm" in assessment.recommendation

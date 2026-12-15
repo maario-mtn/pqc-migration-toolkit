@@ -41,6 +41,13 @@ _UNKNOWN = Assessment(
     "ML-DSA replaces signatures.",
 )
 
+_LOADED_KEY = Assessment(
+    threat=Threat.QUANTUM,
+    priority=Priority.REVIEW,
+    reason="A key is loaded here, but its algorithm is only known when the program runs.",
+    recommendation="Check which algorithm the key uses. RSA and elliptic curves are vulnerable.",
+)
+
 _BROKEN_HASH = Assessment(
     threat=Threat.CLASSICAL,
     priority=Priority.NOTICE,
@@ -64,6 +71,8 @@ def assess(algorithm: str, usage: Usage) -> Assessment | None:
     not "safe". Raise ValueError if the algorithm cannot have that usage,
     because that is a bug in the caller.
     """
+    if algorithm == "Unknown":
+        return _LOADED_KEY
     usages = QUANTUM_VULNERABLE.get(algorithm) or CLASSICALLY_BROKEN.get(algorithm)
     if usages is None:
         return None

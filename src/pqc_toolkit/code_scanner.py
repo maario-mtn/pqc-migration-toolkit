@@ -7,6 +7,8 @@ from pqc_toolkit.models import CodeLocation, Finding, Usage
 from pqc_toolkit.rules import assess
 
 ASYMMETRIC = "cryptography.hazmat.primitives.asymmetric"
+SERIALIZATION = "cryptography.hazmat.primitives.serialization"
+HASHES = "cryptography.hazmat.primitives.hashes"
 
 # Folders with code that is not part of the project
 IGNORED_FOLDERS = {".git", ".venv", "venv", "__pycache__", "build", "dist"}
@@ -29,6 +31,18 @@ VULNERABLE_CALLS = {
     f"{ASYMMETRIC}.padding.PSS": ("RSA", Usage.SIGNATURE),
     # PKCS1v15 is used both to encrypt and to sign
     f"{ASYMMETRIC}.padding.PKCS1v15": ("RSA", Usage.UNKNOWN),
+    # Keys loaded from a file: the algorithm is inside the file
+    f"{SERIALIZATION}.load_pem_private_key": ("Unknown", Usage.UNKNOWN),
+    f"{SERIALIZATION}.load_der_private_key": ("Unknown", Usage.UNKNOWN),
+    f"{SERIALIZATION}.load_ssh_private_key": ("Unknown", Usage.UNKNOWN),
+    f"{SERIALIZATION}.load_pem_public_key": ("Unknown", Usage.UNKNOWN),
+    f"{SERIALIZATION}.load_der_public_key": ("Unknown", Usage.UNKNOWN),
+    f"{SERIALIZATION}.load_ssh_public_key": ("Unknown", Usage.UNKNOWN),
+    # Hashes broken by classical attacks
+    f"{HASHES}.MD5": ("MD5", Usage.HASH),
+    f"{HASHES}.SHA1": ("SHA-1", Usage.HASH),
+    "hashlib.md5": ("MD5", Usage.HASH),
+    "hashlib.sha1": ("SHA-1", Usage.HASH),
 }
 
 

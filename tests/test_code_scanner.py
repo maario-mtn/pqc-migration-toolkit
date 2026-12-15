@@ -89,3 +89,24 @@ def test_ignores_relative_imports():
         "from .cryptography.hazmat.primitives.asymmetric import rsa\nrsa.generate_private_key()\n"
     )
     assert scan_source(source, "app.py") == []
+
+
+@pytest.mark.parametrize(
+    ("module", "call", "algorithm", "usage"),
+    [
+        ("serialization", "serialization.load_pem_private_key(data)", "Unknown", Usage.UNKNOWN),
+        ("serialization", "serialization.load_pem_public_key(data)", "Unknown", Usage.UNKNOWN),
+        ("hashes", "hashes.SHA1()", "SHA-1", Usage.HASH),
+    ],
+)
+def test_detects_loaded_keys_and_hashes(module, call, algorithm, usage):
+    source = f"from cryptography.hazmat.primitives import {module}\n{call}\n"
+    findings = scan_source(source, "app.py")
+    assert len(findings) == 1
+    assert findings[0].algorithm == algorithm
+    assert findings[0].usage is usage
+
+
+def test_detects_hashlib():
+    findings = scan_source("import hashlib\nhashlib.md5(data)\nhashlib.sha256(data)\n", "app.py")
+    assert [finding.algorithm for finding in findings] == ["MD5"]

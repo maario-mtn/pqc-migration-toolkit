@@ -5,7 +5,7 @@ and what should I migrate first?*
 
 | Module | In scope | Out of scope |
 |---|---|---|
-| Code scanner | Python, through the AST: RSA, ECDSA, ECDH, Ed25519, X25519 and DH in the `cryptography` library | Other languages, PyCryptodome, data-flow analysis |
+| Code scanner | Python, through the AST: RSA, ECDSA, ECDH, Ed25519, X25519 and DH in the `cryptography` library | Python, through the AST: RSA, ECDSA, ECDH, Ed25519, X25519, DH and loaded keys in the `cryptography` library; MD5 and SHA-1, also in `hashlib` |
 | TLS probe | TLS 1.3: support for `X25519MLKEM768`, and the certificate's key and signature | Mass scanning, IP ranges, STARTTLS |
 | Prioritisation | Simple rules, each with its reason | Complex scoring |
 | Output | Terminal table and CycloneDX 1.6 CBOM | Web dashboard |
