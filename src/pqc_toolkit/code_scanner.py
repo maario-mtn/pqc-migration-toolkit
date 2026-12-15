@@ -1,14 +1,18 @@
 """Find uses of the library in Python code."""
 
 import ast
+from pathlib import Path
 
 from pqc_toolkit.models import CodeLocation, Finding, Usage
 from pqc_toolkit.rules import assess
 
 ASYMMETRIC = "cryptography.hazmat.primitives.asymmetric"
 
+# Folders with code that is not part of the project
+IGNORED_FOLDERS = {".git", ".venv", "venv", "__pycache__", "build", "dist"}
+
 # Full name of each call -> (algorithm, usage)
-KEY_GENERATION = {
+VULNERABLE_CALLS = {
     f"{ASYMMETRIC}.rsa.generate_private_key": ("RSA", Usage.UNKNOWN),
     f"{ASYMMETRIC}.ec.generate_private_key": ("EC", Usage.UNKNOWN),
     f"{ASYMMETRIC}.x25519.X25519PrivateKey.generate": ("X25519", Usage.KEY_ESTABLISHMENT),
@@ -35,8 +39,19 @@ def _full_name(node: ast.expr, imports: dict[str, str]) -> str | None:
     return None
 
 
-def scan_source(source: str, path: str) -> list[Finding]:
-    tree = ast.parse(source)
+def find_python_files(root: Path) -> list[Path]:
+    """Return the Python files in a folder, or the file itself if root is a file."""
+    if root.is_file():
+        return [root]
+    return sorted(
+        file
+        for file in root.rglob("*.py")
+        if not IGNORED_FOLDERS.intersection(file.relative_to(root).parts)
+    )
+
+
+def scan_source(source: str | bytes, path: str) -> list[Finding]:
+    tree = ast.parse(source, filename=path)
     imports = {}
     findings = []
 
@@ -58,8 +73,8 @@ def scan_source(source: str, path: str) -> list[Finding]:
         if not isinstance(node, ast.Call):
             continue
         full_name = _full_name(node.func, imports)
-        if full_name in KEY_GENERATION:
-            algorithm, usage = KEY_GENERATION[full_name]
+        if full_name in VULNERABLE_CALLS:
+            algorithm, usage = VULNERABLE_CALLS[full_name]
             findings.append(
                 Finding(
                     algorithm=algorithm,
