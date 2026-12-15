@@ -5,7 +5,26 @@ import ast
 from pqc_toolkit.models import CodeLocation, Finding, Usage
 from pqc_toolkit.rules import assess
 
-RSA_KEYGEN = "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+ASYMMETRIC = "cryptography.hazmat.primitives.asymmetric"
+
+# Full name of each call -> (algorithm, usage)
+KEY_GENERATION = {
+    f"{ASYMMETRIC}.rsa.generate_private_key": ("RSA", Usage.UNKNOWN),
+    f"{ASYMMETRIC}.ec.generate_private_key": ("EC", Usage.UNKNOWN),
+    f"{ASYMMETRIC}.x25519.X25519PrivateKey.generate": ("X25519", Usage.KEY_ESTABLISHMENT),
+    f"{ASYMMETRIC}.ed25519.Ed25519PrivateKey.generate": ("Ed25519", Usage.SIGNATURE),
+}
+
+
+def _full_name(node: ast.expr, imports: dict[str, str]) -> str | None:
+    """Return the full name of what is being called, or None if it is unknown."""
+    if isinstance(node, ast.Name):
+        return imports.get(node.id)
+    if isinstance(node, ast.Attribute):
+        parent = _full_name(node.value, imports)
+        if parent is not None:
+            return f"{parent}.{node.attr}"
+    return None
 
 
 def scan_source(source: str, path: str) -> list[Finding]:
@@ -19,22 +38,20 @@ def scan_source(source: str, path: str) -> list[Finding]:
             for name in node.names:
                 imports[name.name] = f"{node.module}.{name.name}"
 
-    # Searchs calls and adds a Finding if they are RSA_KEYGEN
+    # Searches for calls that generate a vulnerable key
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
-        func = node.func
-        if not (isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name)):
-            continue
-        full_name = f"{imports.get(func.value.id)}.{func.attr}"
-        if full_name == RSA_KEYGEN:
+        full_name = _full_name(node.func, imports)
+        if full_name in KEY_GENERATION:
+            algorithm, usage = KEY_GENERATION[full_name]
             findings.append(
                 Finding(
-                    algorithm="RSA",
-                    usage=Usage.UNKNOWN,
+                    algorithm=algorithm,
+                    usage=usage,
                     location=CodeLocation(path, node.lineno),
                     evidence=full_name,
-                    assessment=assess("RSA", Usage.UNKNOWN),
+                    assessment=assess(algorithm, usage),
                 )
             )
 

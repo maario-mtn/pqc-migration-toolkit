@@ -1,4 +1,7 @@
+import pytest
+
 from pqc_toolkit.code_scanner import scan_source
+from pqc_toolkit.models import Usage
 
 IMPORT = "from cryptography.hazmat.primitives.asymmetric import rsa\n"
 
@@ -16,3 +19,22 @@ def test_ignores_comments():
 
 def test_ignores_other_libraries():
     assert scan_source("import rsa\nrsa.generate_private_key()\n", "app.py") == []
+
+@pytest.mark.parametrize(
+    ("module", "call", "algorithm", "usage"),
+    [
+        ("ec", "ec.generate_private_key(curve)", "EC", Usage.UNKNOWN),
+        ("x25519", "x25519.X25519PrivateKey.generate()", "X25519", Usage.KEY_ESTABLISHMENT),
+        ("ed25519", "ed25519.Ed25519PrivateKey.generate()", "Ed25519", Usage.SIGNATURE),
+    ],
+)
+def test_detects_other_algorithms(module, call, algorithm, usage):
+    source = f"from cryptography.hazmat.primitives.asymmetric import {module}\n{call}\n"
+    findings = scan_source(source, "app.py")
+    assert len(findings) == 1
+    assert findings[0].algorithm == algorithm
+    assert findings[0].usage is usage
+
+
+def test_ignores_calls_without_a_name():
+    assert scan_source("factory()()\n", "app.py") == []
