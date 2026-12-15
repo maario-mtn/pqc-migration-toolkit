@@ -1,4 +1,4 @@
-"""Find uses of the library in Python code."""
+"""Find uses of the cryptography library in Python code."""
 
 import ast
 from pathlib import Path

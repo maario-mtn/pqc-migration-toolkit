@@ -5,9 +5,7 @@ from pqc_toolkit.models import Assessment, Priority, Threat, Usage
 # The usages each algorithm supports. "EC" is an elliptic-curve key whose
 # purpose (ECDH or ECDSA) cannot be told from the key alone.
 QUANTUM_VULNERABLE: dict[str, frozenset[Usage]] = {
-    "RSA": frozenset(
-        {Usage.KEY_ESTABLISHMENT, Usage.ENCRYPTION, Usage.SIGNATURE, Usage.UNKNOWN}
-    ),
+    "RSA": frozenset({Usage.KEY_ESTABLISHMENT, Usage.ENCRYPTION, Usage.SIGNATURE, Usage.UNKNOWN}),
     "EC": frozenset({Usage.UNKNOWN}),
     "DH": frozenset({Usage.KEY_ESTABLISHMENT}),
     "ECDH": frozenset({Usage.KEY_ESTABLISHMENT}),
