@@ -27,6 +27,17 @@ def test_ignores_other_libraries():
         ("ec", "ec.generate_private_key(curve)", "EC", Usage.UNKNOWN),
         ("x25519", "x25519.X25519PrivateKey.generate()", "X25519", Usage.KEY_ESTABLISHMENT),
         ("ed25519", "ed25519.Ed25519PrivateKey.generate()", "Ed25519", Usage.SIGNATURE),
+        ("dh", "dh.generate_parameters(generator=2, key_size=2048)", "DH", Usage.KEY_ESTABLISHMENT),
+        ("ec", "key.sign(data, ec.ECDSA(algorithm))", "ECDSA", Usage.SIGNATURE),
+        ("ec", "key.exchange(ec.ECDH(), peer_key)", "ECDH", Usage.KEY_ESTABLISHMENT),
+        (
+            "padding",
+            "key.encrypt(data, padding.OAEP(mgf, algorithm, None))",
+            "RSA",
+            Usage.ENCRYPTION,
+        ),
+        ("padding", "key.sign(data, padding.PSS(mgf, 32), algorithm)", "RSA", Usage.SIGNATURE),
+        ("padding", "key.sign(data, padding.PKCS1v15(), algorithm)", "RSA", Usage.UNKNOWN),
     ],
 )
 def test_detects_other_algorithms(module, call, algorithm, usage):

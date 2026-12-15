@@ -13,6 +13,14 @@ KEY_GENERATION = {
     f"{ASYMMETRIC}.ec.generate_private_key": ("EC", Usage.UNKNOWN),
     f"{ASYMMETRIC}.x25519.X25519PrivateKey.generate": ("X25519", Usage.KEY_ESTABLISHMENT),
     f"{ASYMMETRIC}.ed25519.Ed25519PrivateKey.generate": ("Ed25519", Usage.SIGNATURE),
+    f"{ASYMMETRIC}.dh.generate_parameters": ("DH", Usage.KEY_ESTABLISHMENT),
+    # The scheme chosen reveals what the key is used for
+    f"{ASYMMETRIC}.ec.ECDSA": ("ECDSA", Usage.SIGNATURE),
+    f"{ASYMMETRIC}.ec.ECDH": ("ECDH", Usage.KEY_ESTABLISHMENT),
+    f"{ASYMMETRIC}.padding.OAEP": ("RSA", Usage.ENCRYPTION),
+    f"{ASYMMETRIC}.padding.PSS": ("RSA", Usage.SIGNATURE),
+    # PKCS1v15 is used both to encrypt and to sign
+    f"{ASYMMETRIC}.padding.PKCS1v15": ("RSA", Usage.UNKNOWN),
 }
 
 
@@ -45,7 +53,7 @@ def scan_source(source: str, path: str) -> list[Finding]:
                     root = name.name.split(".")[0]
                     imports[root] = root
 
-    # Searches for calls that generate a vulnerable key
+    # Searches for vulnerable calls
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
